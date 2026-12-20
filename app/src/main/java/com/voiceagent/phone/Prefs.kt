@@ -41,6 +41,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("fast", true)
         set(v) = sp.edit().putBoolean("fast", v).apply()
 
+    /** Claude Opus 5.5 고속 모드 (요금 2배) */
+    var turbo: Boolean
+        get() = sp.getBoolean("turbo", false)
+        set(v) = sp.edit().putBoolean("turbo", v).apply()
+
     private val effort: BetaOutputConfig.Effort
         get() = if (fast) BetaOutputConfig.Effort.LOW else BetaOutputConfig.Effort.MEDIUM
 
@@ -48,7 +53,7 @@ class Prefs(context: Context) {
     fun createAgent(controller: PhoneController, ui: AgentUi, isCancelled: () -> Boolean): Pair<PhoneAgent?, String> =
         if (provider == "claude") {
             if (apiKey.isBlank()) null to "폰비서 앱에서 Claude API 키를 먼저 저장해 주세요."
-            else ClaudeAgent(apiKey, model, effort, controller, ui, isCancelled) to ""
+            else ClaudeAgent(apiKey, model, effort, controller, ui, isCancelled, turbo) to ""
         } else {
             if (geminiKey.isBlank()) null to "폰비서 앱에서 Gemini API 키를 먼저 저장해 주세요."
             else GeminiAgent(geminiKey, geminiModel, controller, ui, isCancelled) to ""

@@ -49,7 +49,18 @@ class GeminiAgent(
         add(json.createObjectNode().set<JsonNode>("functionDeclarations", decls))
     }
 
+    private var aiMs = 0L
+    private var steps = 0
+
     override fun run(command: String) {
+        val start = System.currentTimeMillis()
+        try { runInner(command) } finally {
+            val total = (System.currentTimeMillis() - start) / 1000.0
+            ui.stats("${steps}단계 · 총 %.1f초 (AI 응답 %.1f초)".format(total, aiMs / 1000.0))
+        }
+    }
+
+    private fun runInner(command: String) {
         val contents = json.createArrayNode()
         ui.status("화면을 보는 중…")
         contents.add(userContent(listOf(textPart("사용자 명령: $command")) + observation()))
@@ -57,6 +68,7 @@ class GeminiAgent(
         for (step in 1..AgentTools.MAX_STEPS) {
             if (isCancelled()) { ui.finished("중지했어요."); return }
             ui.status("생각하는 중… ($step)")
+            val t0 = System.currentTimeMillis()
 
             val response = try {
                 call(contents)
@@ -65,6 +77,8 @@ class GeminiAgent(
             } catch (e: IOException) {
                 ui.finished("연결 오류: ${e.message}"); return
             }
+            aiMs += System.currentTimeMillis() - t0
+            steps = step
 
             val blocked = response.path("promptFeedback").path("blockReason").asText("")
             if (blocked.isNotEmpty()) { ui.finished("이 요청은 처리할 수 없어요. ($blocked)"); return }
@@ -100,7 +114,7 @@ class GeminiAgent(
             finishSummary?.let { ui.finished(it); return }
             if (isCancelled()) { ui.finished("중지했어요."); return }
 
-            controller.waitForSettle(700)
+            controller.waitForSettle(350)
             contents.add(userContent(parts + observation()))
         }
         ui.finished(AgentTools.STEP_LIMIT_MESSAGE)

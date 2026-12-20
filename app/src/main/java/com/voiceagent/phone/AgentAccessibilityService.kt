@@ -244,6 +244,10 @@ class AgentAccessibilityService : AccessibilityService(), PhoneController, Agent
         return answer && !cancelled.get()
     }
 
+    override fun stats(text: String) {
+        main.post { statusText.text = "${statusText.text}\n⏱ $text" }
+    }
+
     override fun finished(summary: String) {
         status(summary)
         speak(summary)
@@ -266,7 +270,7 @@ class AgentAccessibilityService : AccessibilityService(), PhoneController, Agent
 
     override fun screenshot(): Screenshot? {
         setOverlayVisible(false)
-        Thread.sleep(120)
+        Thread.sleep(60)
         var bitmap: Bitmap? = null
         val latch = CountDownLatch(1)
         takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
@@ -411,7 +415,7 @@ class AgentAccessibilityService : AccessibilityService(), PhoneController, Agent
             ?: return "실패: '${hit.first}'을 열 수 없어요."
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         startActivity(launch)
-        Thread.sleep(1200)
+        Thread.sleep(700)
         return "'${hit.first}' 앱을 열었어요."
     }
 

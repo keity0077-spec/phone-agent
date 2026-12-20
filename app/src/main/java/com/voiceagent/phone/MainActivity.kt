@@ -93,6 +93,11 @@ class MainActivity : Activity() {
             isChecked = prefs.fast
         }
         claudeBox.addView(fastBox)
+        val turboBox = CheckBox(this).apply {
+            text = "초고속 모드 (Opus 5.5만, 응답 최대 2.5배 빠름, 요금 2배)"
+            isChecked = prefs.turbo
+        }
+        claudeBox.addView(turboBox)
         col.addView(claudeBox)
 
         fun showFor(claude: Boolean) {
@@ -111,6 +116,7 @@ class MainActivity : Activity() {
                 prefs.apiKey = keyInput.text.toString()
                 prefs.model = ClaudeAgent.MODELS[modelSpinner.selectedItemPosition]
                 prefs.fast = fastBox.isChecked
+                prefs.turbo = turboBox.isChecked
                 Toast.makeText(this@MainActivity, "저장했어요", Toast.LENGTH_SHORT).show()
             }
         })

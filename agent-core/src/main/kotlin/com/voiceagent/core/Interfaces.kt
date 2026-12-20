@@ -31,4 +31,6 @@ interface AgentUi {
     fun status(text: String)
     fun askUser(question: String): Boolean
     fun finished(summary: String)
+    /** 걸린 시간 같은 부가 정보. 화면에만 보이고 소리로 읽지 않는다. */
+    fun stats(text: String) {}
 }
